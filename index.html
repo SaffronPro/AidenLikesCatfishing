@@ -1,267 +1,136 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="matrix">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HTML Viewer</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0e1116; --panel: #171b22; --fg: #e7eaf0;
-      --dim: #8c96a8; --line: #2a313c; --accent: #7cc4ff;
-    }
-    [data-theme="light"] {
-      color-scheme: light;
-      --bg: #f3f4f7; --panel: #fff; --fg: #1a1d24;
-      --dim: #5d6678; --line: #d6dae3; --accent: #2b5fe8;
-    }
-    [data-theme="matrix"] {
-      color-scheme: dark;
-      --bg: #050905; --panel: #0b160d; --fg: #3ddc6e;
-      --dim: #2fa653; --line: #1f7a3d; --accent: #3ddc6e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
-      font: 15px/1.55 system-ui, sans-serif;
-    }
-    main { width: min(760px, 100%); margin: 0 auto; padding: 32px 18px 80px; }
-    h1 { margin: 0; font-size: 1.8rem; }
-    h2 { margin: 0 0 12px; font-size: 1.1rem; }
-    p { color: var(--dim); }
-    .intro { margin-bottom: 24px; }
-    .group { padding: 16px; margin: 14px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-    input, select, button {
-      font: inherit; color: var(--fg); background: var(--bg);
-      border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
-    }
-    input[type="text"] { display: block; width: 100%; margin: 8px 0; }
-    button { cursor: pointer; }
-    button:hover:not(:disabled), input:focus, select:focus { border-color: var(--accent); outline: none; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .row input[type="text"] { flex: 1 1 260px; margin: 0; }
-    .disabled { color: var(--dim); }
-    .saved { padding: 9px 0; border-top: 1px dashed var(--line); overflow-wrap: anywhere; }
-    .saved:first-child { border-top: 0; }
-    .saved small { display: block; color: var(--dim); }
-    .saved button { margin: 6px 6px 0 0; }
-    #status { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); }
-    #status.error { color: #ff7b72; }
-    .hint { font-size: .85rem; color: var(--dim); }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Viewer</title>
+<style>
+:root,[data-theme="dark"]{--bg:#0e1116;--panel:#171b22;--fg:#e7eaf0;--dim:#8c96a8;--line:#2a313c;--accent:#7cc4ff;--err:#ff7b72;--font:system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px;--glow:none;--scene:var(--bg)}
+[data-theme="light"]{--bg:#f3f4f7;--panel:#fff;--fg:#1a1d24;--dim:#5d6678;--line:#d6dae3;--accent:#2b5fe8;--err:#c4313f;--font:system-ui,-apple-system,"Segoe UI",sans-serif;--r:10px;--glow:none;--scene:linear-gradient(160deg,#fff,#e9edf7)}
+[data-theme="matrix"]{--bg:#050905;--panel:rgba(5,14,7,.88);--fg:#3ddc6e;--dim:#2fa653;--line:#1f7a3d;--accent:#3ddc6e;--err:#e8744f;--font:"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;--r:0px;--glow:0 0 8px rgba(61,220,110,.45);--scene:var(--bg)}
+[data-theme="christmas"]{--bg:#0a2216;--panel:rgba(14,52,32,.92);--fg:#fbf4e6;--dim:#b9cdb7;--line:#2f7a4c;--accent:#e5484d;--err:#ffb199;--font:Georgia,serif;--r:14px;--glow:none;--scene:linear-gradient(135deg,#16502f,#0a2216)}
+[data-theme="ocean"]{--bg:#041a28;--panel:rgba(7,42,62,.88);--fg:#e3f6fb;--dim:#8cb8c9;--line:#1c5f7e;--accent:#38d0e0;--err:#ff9d8a;--font:"Trebuchet MS","Segoe UI",sans-serif;--r:16px;--glow:0 0 14px rgba(56,208,224,.35);--scene:linear-gradient(180deg,#0a3a55,#031420)}
+[data-theme="lemonade"]{--bg:#ffe9a3;--panel:rgba(255,255,255,.82);--fg:#5a1230;--dim:#9a5a70;--line:#ffb3c6;--accent:#e0245e;--err:#b3261e;--font:"Arial Rounded MT Bold","Nunito","Segoe UI",sans-serif;--r:22px;--glow:none;--scene:linear-gradient(160deg,#fff3a8,#ff9bb8)}
+[data-theme="frost"]{--bg:#0d2f4d;--panel:rgba(10,36,62,.72);--fg:#eef8ff;--dim:#a8cde6;--line:rgba(190,228,255,.35);--accent:#8fd8ff;--err:#ffa08e;--font:"Gill Sans","Segoe UI",sans-serif;--r:14px;--glow:none;--scene:linear-gradient(160deg,#1f5f8f,#0b2742)}
+[data-theme="galaxy"]{--bg:#06031a;--panel:rgba(18,10,48,.86);--fg:#ece8ff;--dim:#a79fd0;--line:#41307f;--accent:#b388ff;--err:#ff9aa8;--font:"Century Gothic","Segoe UI",sans-serif;--r:12px;--glow:0 0 12px rgba(179,136,255,.55);--scene:radial-gradient(circle at 30% 30%,#4a1f9a,#06031a 70%)}
+[data-theme="beach"]{--bg:#f3e2b5;--panel:rgba(255,251,238,.92);--fg:#17343c;--dim:#4c6a70;--line:#dcc791;--accent:#0a7a8f;--err:#b3261e;--font:Optima,Candara,"Segoe UI",sans-serif;--r:16px;--glow:none;--scene:linear-gradient(180deg,#9fe0f2 0%,#3cbfd0 50%,#f1dcaa 51%)}
+[data-theme="sunset"]{--bg:#2a1048;--panel:rgba(32,12,54,.88);--fg:#fff1e0;--dim:#e0bfd0;--line:#7a2e78;--accent:#ff9a5c;--err:#ffb199;--font:Candara,Optima,"Segoe UI",sans-serif;--r:14px;--glow:0 0 18px rgba(255,150,80,.5);--scene:linear-gradient(180deg,#1d1043,#b8407f 55%,#ff9a5c 80%,#1a0a30 81%)}
+[data-theme="verity"]{--bg:#15120a;--panel:rgba(30,25,10,.9);--fg:#fff6cf;--dim:#cbbb6e;--line:#5c4e12;--accent:#ffd60a;--err:#ff8a70;--font:"Trebuchet MS","Segoe UI",sans-serif;--r:14px;--glow:0 0 14px rgba(255,214,10,.45);--scene:radial-gradient(circle at 30% 30%,#3a3010,#15120a 70%)}
+[data-theme="tactical"]{--bg:#0b1016;--panel:rgba(10,16,24,.82);--fg:#d7dee8;--dim:#8b99ac;--line:#2d3a4b;--accent:#ffb000;--err:#ff6b5a;--font:Bahnschrift,"Arial Narrow","Segoe UI",sans-serif;--r:2px;--glow:none;--scene:linear-gradient(rgba(90,209,255,.05) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(90,209,255,.05) 1px,transparent 1px) 0 0/24px 24px,radial-gradient(ellipse at 50% 0,#15233a,#0d1117 70%)}
+[data-theme="aero"]{--bg:#5cb6ee;--panel:rgba(255,255,255,.58);--fg:#06304f;--dim:#1c4f75;--line:rgba(10,84,138,.32);--accent:#0a72c4;--err:#c0301c;--font:"Segoe UI",Calibri,"Trebuchet MS",sans-serif;--r:12px;--glow:0 0 14px rgba(255,255,255,.85);--scene:linear-gradient(180deg,#1b7fd8 0%,#47a8ec 38%,#9fdcf8 62%,#8fdc6a 74%,#3fa12a 100%)}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--scene);background-attachment:fixed;color:var(--fg);font:15px/1.55 var(--font);min-height:100vh}[hidden]{display:none!important}a{color:var(--accent)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.34}#shell{position:relative;z-index:1;display:grid;gap:22px;justify-content:center;padding:clamp(22px,7vh,64px) 18px 76px;grid-template-columns:minmax(0,580px);grid-template-areas:"main" "left" "right"}#app{grid-area:main;min-width:0}#left{grid-area:left}#right{grid-area:right}.side{min-width:0}.side .group{margin-bottom:14px}@media(min-width:1180px){#shell{grid-template-columns:250px minmax(0,580px) 250px;grid-template-areas:"left main right";align-items:start}.side{position:sticky;top:20px;max-height:calc(100vh - 90px);overflow-y:auto}}
+h1,h2,h3{margin:0;font-weight:inherit}.brand{text-align:center;color:var(--dim);font-size:13px}.clock{text-align:center;font-size:clamp(44px,12vw,70px);line-height:1.1;font-weight:700;margin-top:4px;text-shadow:var(--glow);font-variant-numeric:tabular-nums}.date{text-align:center;color:var(--dim);margin-top:2px}.splash{display:block;margin:20px auto 24px;padding:4px 8px;background:none;border:0;font:inherit;font-weight:700;font-size:17px;color:var(--accent);cursor:pointer;max-width:100%;animation:pulse 1.5s ease-in-out infinite}@keyframes pulse{50%{transform:rotate(-2.5deg) scale(1.06)}}@media(prefers-reduced-motion:reduce){.splash{animation:none}}
+.menu{display:grid;gap:10px}.menu .btn{padding:14px 16px;font-size:16px}.btn{display:block;width:100%;padding:10px 14px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:var(--r);font:inherit;text-align:left;cursor:pointer;transition:border-color .12s,transform .12s}.btn b{font-weight:700}.btn small{display:block;color:var(--dim);font-size:12px;font-weight:400}.btn:hover:not(:disabled),.btn:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);outline:none;transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed}.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}.group h3{color:var(--dim);font-size:13px;margin-bottom:10px}.group .btn{margin-top:8px}.hint{color:var(--dim);font-size:12px;margin-top:8px}.vhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}.vhead .btn{width:auto;padding:6px 12px}.vhead h2{font-size:22px;font-weight:700;text-shadow:var(--glow)}input[type=text],select{display:block;width:100%;padding:9px 10px;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:var(--r);font:inherit;caret-color:var(--accent)}input::placeholder{color:var(--dim)}input:focus,select:focus{outline:none;border-color:var(--accent)}select{margin-top:8px;background:var(--panel)}select option{background:var(--bg);color:var(--fg)}.drop{display:block;padding:14px;border:1px dashed var(--line);border-radius:var(--r);text-align:center;color:var(--dim);cursor:pointer;overflow-wrap:anywhere}.drop:hover,.drop.has-file{border-color:var(--accent);color:var(--fg)}.item{padding:9px 0;border-top:1px dashed var(--line)}.item:first-child{border-top:0;padding-top:0}.item .name{overflow-wrap:anywhere}.item .path{color:var(--dim);font-size:11px;word-break:break-all}.acts{display:flex;gap:6px;margin-top:6px}.acts .btn{width:auto;margin:0;padding:3px 12px;font-size:12px}.empty{color:var(--dim)}.empty.err{color:var(--err)}#themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}#themes .btn{display:flex;align-items:center;gap:12px;margin:0}#themes .btn[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.sw{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--sw);color:var(--swfg,var(--fg));border:2px solid var(--accent);border-radius:var(--r);font:700 15px var(--font)}
+.who-row,.log-row,.credit{padding:8px 0;border-top:1px dashed var(--line);overflow-wrap:anywhere}.who-row:first-child,.log-row:first-child,.credit:first-child{border-top:0;padding-top:0}.who-row .nm{font-weight:700}.who-row .em,.log-row .when,.credit .role{font-size:11px;color:var(--dim)}.who-row .gm{font-size:12px;color:var(--accent)}.disabled-box{border-style:dashed;color:var(--dim)}.disabled-box h3{color:var(--dim)}.disabled-box p{margin:0}.acct{margin-top:18px;text-align:center;color:var(--dim);font-size:12px;overflow-wrap:anywhere}#statusBar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:7px 14px;background:var(--bg);border-top:1px solid var(--line);font-size:12px;color:var(--dim)}#status.err{color:var(--err)}.list-search{margin-bottom:14px}.folder-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line)}.folder-row:first-child{border-top:0}.folder-row span{min-width:0;overflow-wrap:anywhere}.folder-row .btn{width:auto;margin:0;padding:3px 12px;font-size:12px;flex:none}
+html[data-theme="christmas"] body{background:radial-gradient(ellipse at 50% -10%,#16502f 0,#0a2216 62%) fixed}html[data-theme="christmas"] body:before{content:"";position:fixed;top:0;left:0;right:0;height:6px;z-index:3;background:repeating-linear-gradient(90deg,#e5484d 0 14px,#fbf4e6 14px 28px,#2f9e5f 28px 42px)}html[data-theme="ocean"] body{background:linear-gradient(180deg,#0a3a55,#06263b 45%,#031420) fixed}html[data-theme="lemonade"] body{background:linear-gradient(180deg,#fff2a0,#ffd9a8 30%,#ffa9bf 68%,#ff7fa3) fixed}html[data-theme="galaxy"] body{background:radial-gradient(ellipse at 18% 8%,#3a1580,transparent 52%),radial-gradient(ellipse at 88% 32%,#0f3a8a,transparent 48%),radial-gradient(ellipse at 50% 105%,#5a1a7a,transparent 55%),#06031a fixed}html[data-theme="beach"] body{background:linear-gradient(180deg,#7fd3f0 0%,#c9f0fa 49%,#36b8cc 50%,#6fd6dc 68%,#efdba6 70%,#e3c98c) fixed}html[data-theme="sunset"] body{background:linear-gradient(180deg,#1d1043 0%,#4a1a6b 24%,#b8407f 50%,#ff7e45 70%,#ffc46b 79.5%,#3a1458 80.5%,#1a0a30) fixed}html[data-theme="aero"] .group{background-image:linear-gradient(118deg,rgba(255,255,255,.55),rgba(255,255,255,.05) 34%,rgba(255,255,255,.22) 35%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 10px 28px rgba(0,70,130,.35);backdrop-filter:blur(12px) saturate(1.5)}html[data-theme="aero"] .btn{background:linear-gradient(180deg,#fff,#e4f6ff 49%,#bee6fa 51%,#d8f3ff);color:#06304f;text-shadow:0 1px #fff;box-shadow:inset 0 0 0 1px #fff,0 2px 5px rgba(0,60,110,.28)}html[data-theme="aero"] .brand,html[data-theme="aero"] .date,html[data-theme="aero"] .clock{color:#fff;text-shadow:0 1px 2px #06456c,0 0 8px #07518a}
+</style>
 </head>
 <body>
-  <main>
-    <header class="intro">
-      <h1>HTML Viewer</h1>
-      <p>Open a local HTML file or a public HTML file from GitHub.</p>
-    </header>
+<canvas id="fx" hidden></canvas>
+<div id="shell">
+  <div id="app">
+    <section class="view" id="v-home">
+      <div class="brand">HTML Viewer</div><div class="clock" id="clock"></div><div class="date" id="date"></div>
+      <button class="splash" id="splash" type="button" title="Click for another"></button>
+      <nav class="menu">
+        <button class="btn" data-go="html"><b>HTML</b><small>Open a page from a file or GitHub</small></button>
+        <button class="btn" data-go="credits"><b>Credits</b><small>Who made what</small></button>
+        <button class="btn" data-go="chat"><b>Chat</b><small>Disabled on GitHub Pages</small></button>
+        <button class="btn" data-go="data"><b>Data Management</b><small>Back up, restore or clear saved settings</small></button>
+        <button class="btn" data-go="staff"><b>Staff</b><small>Disabled on GitHub Pages</small></button>
+        <button class="btn" data-go="settings"><b>Settings</b><small>Themes</small></button>
+      </nav><div class="acct">Chat, staff, online, and updates are disabled.</div>
+    </section>
 
-    <section class="group">
-      <h2>Open a local file</h2>
-      <div class="row">
-        <input id="localFile" type="file" accept=".html,.htm,text/html">
-        <button id="openLocal" type="button" disabled>Open file</button>
+    <section class="view" id="v-html" hidden>
+      <div id="htmlMain">
+        <div class="vhead"><button class="btn" data-go="home">Back</button><h2>HTML</h2></div>
+        <div class="group"><h3>Local file</h3>
+          <label class="drop" id="drop" for="fileInput"><span id="fileName">Choose an .html file</span></label>
+          <input type="file" id="fileInput" accept=".html,.htm,text/html" hidden>
+          <button class="btn" id="viewBtn" type="button" disabled>Open in new tab</button>
+        </div>
+        <div class="group"><h3>GitHub</h3>
+          <input type="text" id="ghUrl" spellcheck="false" autocomplete="off" placeholder="https://github.com/user/repo/blob/main/file.html">
+          <button class="btn" id="ghOpen" type="button">Open file or browse folder</button>
+          <div class="hint">Paste a file link to open it, or a folder link to list its .html files. Public repositories only.</div>
+        </div>
+        <input type="text" class="list-search" id="listSearch" placeholder="Search featured and saved">
+        <div class="group"><h3>Featured</h3><div id="defaultList"><div class="empty">No featured links.</div></div></div>
+        <div class="group"><h3>Saved links</h3>
+          <input type="text" id="ghName" maxlength="60" placeholder="Name for the link above">
+          <button class="btn" id="ghSave" type="button">Save link or folder</button>
+          <div id="list" style="margin-top:12px"></div>
+        </div>
+      </div>
+      <div id="htmlFolder" hidden>
+        <div class="vhead"><button class="btn" id="folderBack">Back</button><h2 id="folderTitle">Folder</h2></div>
+        <div class="group"><input type="text" id="folderSearch" placeholder="Search files"><div class="hint" id="folderCount"></div><div id="folderList" style="margin-top:10px"></div></div>
       </div>
     </section>
 
-    <section class="group">
-      <h2>Open from GitHub</h2>
-      <div class="row">
-        <input id="githubUrl" type="text" spellcheck="false"
-          placeholder="https://github.com/user/repo/blob/main/page.html">
-        <button id="openGithub" type="button">Open</button>
-      </div>
-      <p class="hint">Public repositories only. Paste a GitHub file link or a raw.githubusercontent.com link.</p>
+    <section class="view" id="v-credits" hidden><div class="vhead"><button class="btn" data-go="home">Back</button><h2>Credits</h2></div><div class="group" id="creditList"><div class="empty">No credits have been configured.</div></div></section>
+    <section class="view" id="v-chat" hidden><div class="vhead"><button class="btn" data-go="home">Back</button><h2>Chat</h2></div><div class="group disabled-box"><h3>Chat is disabled</h3><p>Chat needs a server-side service and is unavailable on this static GitHub Pages site.</p></div></section>
+    <section class="view" id="v-staff" hidden><div class="vhead"><button class="btn" data-go="home">Back</button><h2>Staff</h2></div><div class="group disabled-box"><h3>Staff tools are disabled</h3><p>Staff management needs a server-side service and is unavailable on this static GitHub Pages site.</p></div></section>
+    <section class="view" id="v-data" hidden>
+      <div class="vhead"><button class="btn" data-go="home">Back</button><h2>Data Management</h2></div>
+      <div class="group"><h3>Backup file</h3><div class="hint">Export and import this viewer's saved links and theme. Clear removes the same local settings from this browser.</div>
+        <button class="btn" id="exportBtn">Export</button><button class="btn" id="importBtn">Import</button><input id="importInput" type="file" accept=".json,application/json" hidden>
+        <button class="btn" id="clearBtn">Clear saved data</button><div id="dataLog" class="hint"></div></div>
     </section>
+    <section class="view" id="v-settings" hidden><div class="vhead"><button class="btn" data-go="home">Back</button><h2>Settings</h2></div><div class="group"><h3>Theme</h3><div id="themes"></div></div></section>
+  </div>
 
-    <section class="group">
-      <h2>Saved links</h2>
-      <div class="row">
-        <input id="linkName" type="text" maxlength="60" placeholder="Link name">
-        <button id="saveLink" type="button">Save current GitHub link</button>
-      </div>
-      <div id="savedLinks"></div>
-    </section>
-
-    <section class="group">
-      <h2>Settings</h2>
-      <label for="theme">Theme</label>
-      <select id="theme">
-        <option value="dark">Dark</option>
-        <option value="light">Light</option>
-        <option value="matrix">Matrix</option>
-      </select>
-    </section>
-
-    <section class="group">
-      <h2>Unavailable features</h2>
-      <p class="disabled">Chat is disabled.</p>
-      <p class="disabled">Staff tools are disabled.</p>
-      <p class="disabled">Online list is disabled.</p>
-      <p class="disabled">Updates are disabled.</p>
-      <p class="hint">These features require a server and aren’t available on a static GitHub Pages site.</p>
-    </section>
-  </main>
-
-  <div id="status" role="status">Ready</div>
-
-  <script>
-    'use strict';
-
-    const $ = (id) => document.getElementById(id);
-    const savedKey = 'html-viewer:saved-links';
-    let selectedFile = null;
-
-    function status(message, error = false) {
-      $('status').textContent = message;
-      $('status').classList.toggle('error', error);
-    }
-
-    function openHtml(html, title) {
-      const tab = window.open('about:blank', '_blank');
-      if (!tab) {
-        status('Pop-up blocked. Allow pop-ups for this page and try again.', true);
-        return;
-      }
-      tab.opener = null;
-      tab.document.open();
-      tab.document.write(html);
-      tab.document.close();
-      if (title) tab.document.title = title;
-      status('Opened ' + (title || 'HTML page'));
-    }
-
-    function githubRawUrl(input) {
-      const value = input.trim();
-      const raw = value.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(.+)$/i);
-      if (raw) return value;
-
-      const blob = value.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
-      if (!blob) throw new Error('Paste a GitHub /blob/ file link or raw.githubusercontent.com link.');
-
-      const [, owner, repo, branch, path] = blob;
-      return 'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' +
-        branch.split('/').map(encodeURIComponent).join('/') + '/' +
-        path.split('/').map(encodeURIComponent).join('/');
-    }
-
-    $('localFile').addEventListener('change', (event) => {
-      selectedFile = event.target.files[0] || null;
-      $('openLocal').disabled = !selectedFile;
-      if (selectedFile) status('Selected ' + selectedFile.name);
-    });
-
-    $('openLocal').addEventListener('click', async () => {
-      if (!selectedFile) return;
-      try {
-        openHtml(await selectedFile.text(), selectedFile.name);
-      } catch (error) {
-        status(error.message || String(error), true);
-      }
-    });
-
-    $('openGithub').addEventListener('click', async () => {
-      try {
-        const url = githubRawUrl($('githubUrl').value);
-        status('Downloading from GitHub…');
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + '.');
-        openHtml(await response.text(), url.split('/').pop());
-      } catch (error) {
-        status(error.message || String(error), true);
-      }
-    });
-
-    function getSaved() {
-      try {
-        const links = JSON.parse(localStorage.getItem(savedKey) || '[]');
-        return Array.isArray(links) ? links : [];
-      } catch (error) {
-        status('Could not read saved links from this browser.', true);
-        return [];
-      }
-    }
-
-    function renderSaved() {
-      const box = $('savedLinks');
-      const links = getSaved();
-      box.replaceChildren();
-
-      if (!links.length) {
-        const empty = document.createElement('p');
-        empty.className = 'hint';
-        empty.textContent = 'No saved links yet.';
-        box.appendChild(empty);
-        return;
-      }
-
-      links.forEach((link, index) => {
-        const row = document.createElement('div');
-        row.className = 'saved';
-
-        const name = document.createElement('strong');
-        name.textContent = link.name;
-        const url = document.createElement('small');
-        url.textContent = link.url;
-
-        const open = document.createElement('button');
-        open.type = 'button';
-        open.textContent = 'Open';
-        open.addEventListener('click', () => {
-          $('githubUrl').value = link.url;
-          $('openGithub').click();
-        });
-
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.textContent = 'Remove';
-        remove.addEventListener('click', () => {
-          const updated = getSaved();
-          updated.splice(index, 1);
-          localStorage.setItem(savedKey, JSON.stringify(updated));
-          renderSaved();
-          status('Removed saved link');
-        });
-
-        row.append(name, url, open, remove);
-        box.appendChild(row);
-      });
-    }
-
-    $('saveLink').addEventListener('click', () => {
-      const url = $('githubUrl').value.trim();
-      const name = $('linkName').value.trim();
-      if (!url || !name) {
-        status('Enter a GitHub link and a name first.', true);
-        return;
-      }
-      try {
-        githubRawUrl(url);
-        const links = getSaved();
-        links.push({ name, url });
-        localStorage.setItem(savedKey, JSON.stringify(links));
-        $('linkName').value = '';
-        renderSaved();
-        status('Saved ' + name);
-      } catch (error) {
-        status(error.message || String(error), true);
-      }
-    });
-
-    $('theme').addEventListener('change', (event) => {
-      document.documentElement.dataset.theme = event.target.value;
-      localStorage.setItem('html-viewer:theme', event.target.value);
-    });
-
-    const theme = localStorage.getItem('html-viewer:theme');
-    if (['dark', 'light', 'matrix'].includes(theme)) {
-      $('theme').value = theme;
-      document.documentElement.dataset.theme = theme;
-    }
-
-    renderSaved();
-  </script>
+  <aside id="left" class="side"><div class="group disabled-box"><h3 id="onlineTitle">Online</h3><div class="empty">Online list is disabled.</div><div class="hint">Presence sharing requires a server.</div></div></aside>
+  <aside id="right" class="side"><div class="group disabled-box"><h3>Update log</h3><div class="empty">Updates are disabled.</div><div class="hint">Updates require a server.</div></div></aside>
+</div>
+<div id="statusBar"><span id="status">&gt; ready</span></div>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id), KEY={theme:'hvm:theme',links:'hvm:links'};
+  const themes=[['light','Light','Bright and clean'],['dark','Dark','Easy on the eyes'],['matrix','Matrix','Green code rain'],['christmas','Christmas','Snow and lights'],['ocean','Ocean','Deep blue bubbles'],['lemonade','Strawberry Lemonade','Ice, lemon wheels and fizz'],['frost','Frost','Frozen glass'],['galaxy','Galaxy','Nebula and twinkling stars'],['beach','Beach','Palm, gulls and rolling surf'],['sunset','Beach Sunset','Dusk over the water'],['verity','Verity','A yellow ball that watches you'],['tactical','Tactical','Radar and reticle'],['aero','Frutiger Aero','Glass, sky and green hills']];
+  const phrases=['Welcome back!','Choose your next adventure.','Make something great.','Your next page is one click away.','Take a look around.'];
+  let lastPhrase='', fileText='', folderFiles=[], folderInfo=null, allLinks=[];
+  function status(text,error){$('status').textContent='> '+text;$('status').className=error?'err':''}
+  function setTheme(id,save){if(!themes.some(t=>t[0]===id))id='matrix';document.documentElement.dataset.theme=id;if(save)localStorage.setItem(KEY.theme,id);document.querySelectorAll('#themes .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===id)));fxTheme(id)}
+  function splash(){let p;do{p=phrases[Math.floor(Math.random()*phrases.length)]}while(p===lastPhrase&&phrases.length>1);lastPhrase=p;$('splash').textContent=p}
+  $('splash').addEventListener('click',splash);
+  themes.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='btn';b.dataset.t=t[0];const sw=document.createElement('span');sw.className='sw';sw.dataset.theme=t[0];sw.textContent='Aa';const txt=document.createElement('span'),nm=document.createElement('b'),sm=document.createElement('small');nm.textContent=t[1];sm.textContent=t[2];txt.append(nm,sm);b.append(sw,txt);b.addEventListener('click',()=>{setTheme(t[0],true);status('theme: '+t[1].toLowerCase())});$('themes').appendChild(b)});
+  function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});$('date').textContent=d.toLocaleDateString([],{weekday:'long',year:'numeric',month:'long',day:'numeric'})}tick();setInterval(tick,1000);
+  let view='home';
+  function show(name){view=name;document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+name);if(name==='html'){showFolder(false);renderLinks()}if(name==='data')$('dataLog').textContent='';window.scrollTo(0,0);status('ready')}
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view!=='home'&&e.target.tagName!=='INPUT')show('home')});
+  function openHtml(text,title){const blob=new Blob([text],{type:'text/html'}),url=URL.createObjectURL(blob),tab=window.open(url,'_blank','noopener');if(!tab){URL.revokeObjectURL(url);status('Pop-up blocked. Allow pop-ups for this page and try again.',true);return}setTimeout(()=>URL.revokeObjectURL(url),60000);status('opened '+(title||'page'))}
+  $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;fileText=await f.text();$('fileName').textContent=f.name;$('drop').classList.add('has-file');$('viewBtn').disabled=false;status('loaded '+f.name+' ('+Math.round(f.size/1024)+' kb)')});
+  $('viewBtn').addEventListener('click',()=>{if(fileText)openHtml(fileText,$('fileName').textContent)});
+  function enc(s){return String(s).split('/').map(x=>encodeURIComponent(decodeURIComponentSafe(x))).join('/')}
+  function decodeURIComponentSafe(s){try{return decodeURIComponent(s)}catch(_){return s}}
+  function parseFileUrl(input){const s=input.trim();let m=s.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([^/]+)\/(.+?)(?:[?#].*)?$/i);if(m)return{url:'https://raw.githubusercontent.com/'+m[1]+'/'+m[2]+'/'+enc(m[3])+'/'+enc(m[4]),label:m[2]+'/'+decodeURIComponentSafe(m[4].split('/').pop())};m=s.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+?)(?:[?#].*)?$/i);if(m)return{url:s,label:m[2]+'/'+decodeURIComponentSafe(m[4].split('/').pop())};throw Error('Paste a GitHub file link (/blob/) or a /tree/ folder link.')}
+  function parseFolder(input){const m=input.trim().match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/tree\/([^/]+)(?:\/([^?#]*))?(?:[?#].*)?$/i);if(!m)throw Error('Not a GitHub folder link. Use https://github.com/user/repo/tree/branch/folder');const path=m[4]||'';return{owner:m[1],repo:m[2],ref:m[3],dir:path.split('/').filter(Boolean).map(enc).join('/'),label:m[1]+'/'+m[2]+(path?'/'+path:'')}}
+  async function fetchText(url){const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Error('GitHub answered HTTP '+r.status+'.');return await r.text()}finally{clearTimeout(timer)}}
+  async function openGithub(url,label){status('downloading from GitHub...');const info=parseFileUrl(url);openHtml(await fetchText(info.url),label||info.label)}
+  async function listFolder(info){const api='https://api.github.com/repos/'+info.owner+'/'+info.repo+'/contents'+(info.dir?'/'+info.dir:'')+'?ref='+encodeURIComponent(info.ref);const r=await fetch(api);if(!r.ok)throw Error('GitHub answered HTTP '+r.status+'. Public folders only.');const data=await r.json();if(!Array.isArray(data))throw Error('That link points to a file, not a folder.');return data.filter(x=>x.type==='file'&&/\.html?$/i.test(x.name)).map(x=>x.name).sort((a,b)=>a.localeCompare(b))}
+  function showFolder(on){$('htmlMain').hidden=on;$('htmlFolder').hidden=!on}
+  function renderFolder(message){const box=$('folderList');box.replaceChildren();const q=$('folderSearch').value.trim().toLowerCase(),shown=folderFiles.filter(n=>!q||n.toLowerCase().includes(q));$('folderCount').textContent=message?'':shown.length+' of '+folderFiles.length+' html files';if(message||!shown.length){const d=document.createElement('div');d.className='empty';d.textContent=message||(folderFiles.length?'No matches.':'No .html files in this folder.');box.append(d);return}shown.forEach(name=>{const row=document.createElement('div');row.className='folder-row';const label=document.createElement('span');label.textContent=name;const b=document.createElement('button');b.className='btn';b.type='button';b.textContent='Open';b.addEventListener('click',()=>{const url='https://github.com/'+folderInfo.owner+'/'+folderInfo.repo+'/blob/'+encodeURIComponent(folderInfo.ref)+'/'+(folderInfo.dir?folderInfo.dir+'/':'')+encodeURIComponent(name);openGithub(url,name).catch(e=>status(e.message,true))});row.append(label,b);box.append(row)})}
+  async function viewFolder(url){folderInfo=parseFolder(url);folderFiles=[];showFolder(true);$('folderTitle').textContent=folderInfo.label;$('folderSearch').value='';renderFolder('Loading...');status('listing '+folderInfo.label+'...');try{folderFiles=await listFolder(folderInfo);renderFolder();status(folderFiles.length+' html files in '+folderInfo.label)}catch(e){renderFolder(e.message);status(e.message,true)}}
+  $('ghOpen').addEventListener('click',()=>{const url=$('ghUrl').value.trim();if(!url){status('Paste a GitHub file or folder link first.',true);return}if(/^https:\/\/github\.com\/[^/]+\/[^/]+\/tree\//i.test(url))viewFolder(url);else openGithub(url).catch(e=>status(e.message||String(e),true))});
+  $('ghUrl').addEventListener('keydown',e=>{if(e.key==='Enter')$('ghOpen').click()});$('folderBack').addEventListener('click',()=>showFolder(false));$('folderSearch').addEventListener('input',()=>renderFolder());
+  function loadLinks(){try{const x=JSON.parse(localStorage.getItem(KEY.links)||'[]');return Array.isArray(x)?x:[]}catch(e){status('Could not read saved links from browser storage.',true);return[]}}
+  function renderLinks(){allLinks=loadLinks();const q=$('listSearch').value.trim().toLowerCase(),box=$('list');box.replaceChildren();const matches=allLinks.filter(x=>!q||x.name.toLowerCase().includes(q));if(!matches.length){const d=document.createElement('div');d.className='empty';d.textContent=q?'No matches.':'Nothing saved yet. Paste a link, name it, and save.';box.append(d);return}matches.forEach(item=>{const row=document.createElement('div');row.className='item';const n=document.createElement('div');n.className='name';n.textContent=item.name;const path=document.createElement('div');path.className='path';path.textContent=item.url;const acts=document.createElement('div');acts.className='acts';const open=document.createElement('button');open.className='btn';open.textContent=/\/tree\//.test(item.url)?'View':'Open';open.addEventListener('click',()=>{ $('ghUrl').value=item.url;if(/\/tree\//.test(item.url))viewFolder(item.url);else openGithub(item.url,item.name).catch(e=>status(e.message,true))});const del=document.createElement('button');del.className='btn';del.textContent='Delete';del.addEventListener('click',()=>{const links=loadLinks(),i=links.findIndex(x=>x.url===item.url&&x.name===item.name);if(i>=0)links.splice(i,1);localStorage.setItem(KEY.links,JSON.stringify(links));renderLinks();status('deleted '+item.name)});acts.append(open,del);row.append(n,path,acts);box.append(row)})}
+  $('listSearch').addEventListener('input',renderLinks);
+  $('ghSave').addEventListener('click',()=>{const name=$('ghName').value.trim(),url=$('ghUrl').value.trim();if(!name||!url){status('Give the link a name and paste a GitHub link first.',true);return}try{if(/\/tree\//.test(url))parseFolder(url);else parseFileUrl(url);const links=loadLinks();links.push({name,url});localStorage.setItem(KEY.links,JSON.stringify(links));$('ghName').value='';renderLinks();status('saved '+name)}catch(e){status(e.message,true)}});
+  $('exportBtn').addEventListener('click',()=>{const data={format:'html-viewer-settings',version:1,theme:localStorage.getItem(KEY.theme)||'matrix',links:loadLinks()};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='html-viewer-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('dataLog').textContent='Backup exported.'});
+  $('importBtn').addEventListener('click',()=>$('importInput').click());$('importInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='html-viewer-settings'||d.version!==1)throw Error('That is not a viewer settings backup.');if(!Array.isArray(d.links))throw Error('Backup has an invalid links list.');localStorage.setItem(KEY.links,JSON.stringify(d.links));if(themes.some(t=>t[0]===d.theme))setTheme(d.theme,true);renderLinks();$('dataLog').textContent='Backup restored.'}catch(err){$('dataLog').textContent=err.message;status(err.message,true)}e.target.value=''});
+  $('clearBtn').addEventListener('click',()=>{if(!confirm('Clear this viewer’s saved links and theme?'))return;localStorage.removeItem(KEY.links);localStorage.removeItem(KEY.theme);renderLinks();setTheme('matrix',false);$('dataLog').textContent='Saved viewer data cleared.';status('cleared')});
+  const cv=$('fx'),ctx=cv.getContext('2d');let raf=0,cols=[];
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;cols=[]}addEventListener('resize',resize);resize();
+  function fxTheme(id){cancelAnimationFrame(raf);cv.hidden=id!=='matrix'&&id!=='galaxy';if(!cv.hidden)raf=requestAnimationFrame(drawFx)}
+  function drawFx(t){if(cv.hidden)return;const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);if(document.documentElement.dataset.theme==='matrix'){const step=15,n=Math.ceil(w/step);while(cols.length<n)cols.push(Math.random()*h/step);ctx.fillStyle='rgba(5,9,5,.16)';ctx.fillRect(0,0,w,h);ctx.fillStyle='#3ddc6e';ctx.font=step+'px monospace';for(let i=0;i<n;i++){ctx.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*step,cols[i]*step);if(cols[i]*step>h&&Math.random()>.975)cols[i]=0;cols[i]++}}else{for(let i=0;i<100;i++){const x=(i*7919)%w,y=(i*1543)%h,r=(i%3)+.5;ctx.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+i));ctx.fillStyle=i%4?'#fff':'#c9b6ff';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1}raf=requestAnimationFrame(drawFx)}
+  const savedTheme=localStorage.getItem(KEY.theme)||'matrix';setTheme(savedTheme,false);splash();renderLinks();
+})();
+</script>
 </body>
 </html>
