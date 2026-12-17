@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTML Viewer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1116; --panel: #171b22; --fg: #e7eaf0;
+      --dim: #8c96a8; --line: #2a313c; --accent: #7cc4ff;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f4f7; --panel: #fff; --fg: #1a1d24;
+      --dim: #5d6678; --line: #d6dae3; --accent: #2b5fe8;
+    }
+    [data-theme="matrix"] {
+      color-scheme: dark;
+      --bg: #050905; --panel: #0b160d; --fg: #3ddc6e;
+      --dim: #2fa653; --line: #1f7a3d; --accent: #3ddc6e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg);
+      font: 15px/1.55 system-ui, sans-serif;
+    }
+    main { width: min(760px, 100%); margin: 0 auto; padding: 32px 18px 80px; }
+    h1 { margin: 0; font-size: 1.8rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    p { color: var(--dim); }
+    .intro { margin-bottom: 24px; }
+    .group { padding: 16px; margin: 14px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    input, select, button {
+      font: inherit; color: var(--fg); background: var(--bg);
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px;
+    }
+    input[type="text"] { display: block; width: 100%; margin: 8px 0; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled), input:focus, select:focus { border-color: var(--accent); outline: none; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row input[type="text"] { flex: 1 1 260px; margin: 0; }
+    .disabled { color: var(--dim); }
+    .saved { padding: 9px 0; border-top: 1px dashed var(--line); overflow-wrap: anywhere; }
+    .saved:first-child { border-top: 0; }
+    .saved small { display: block; color: var(--dim); }
+    .saved button { margin: 6px 6px 0 0; }
+    #status { position: fixed; bottom: 0; left: 0; right: 0; padding: 8px 14px; background: var(--panel); border-top: 1px solid var(--line); color: var(--dim); }
+    #status.error { color: #ff7b72; }
+    .hint { font-size: .85rem; color: var(--dim); }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>HTML Viewer</h1>
+      <p>Open a local HTML file or a public HTML file from GitHub.</p>
+    </header>
+
+    <section class="group">
+      <h2>Open a local file</h2>
+      <div class="row">
+        <input id="localFile" type="file" accept=".html,.htm,text/html">
+        <button id="openLocal" type="button" disabled>Open file</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2>Open from GitHub</h2>
+      <div class="row">
+        <input id="githubUrl" type="text" spellcheck="false"
+          placeholder="https://github.com/user/repo/blob/main/page.html">
+        <button id="openGithub" type="button">Open</button>
+      </div>
+      <p class="hint">Public repositories only. Paste a GitHub file link or a raw.githubusercontent.com link.</p>
+    </section>
+
+    <section class="group">
+      <h2>Saved links</h2>
+      <div class="row">
+        <input id="linkName" type="text" maxlength="60" placeholder="Link name">
+        <button id="saveLink" type="button">Save current GitHub link</button>
+      </div>
+      <div id="savedLinks"></div>
+    </section>
+
+    <section class="group">
+      <h2>Settings</h2>
+      <label for="theme">Theme</label>
+      <select id="theme">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="matrix">Matrix</option>
+      </select>
+    </section>
+
+    <section class="group">
+      <h2>Unavailable features</h2>
+      <p class="disabled">Chat is disabled.</p>
+      <p class="disabled">Staff tools are disabled.</p>
+      <p class="disabled">Online list is disabled.</p>
+      <p class="disabled">Updates are disabled.</p>
+      <p class="hint">These features require a server and aren’t available on a static GitHub Pages site.</p>
+    </section>
+  </main>
+
+  <div id="status" role="status">Ready</div>
+
+  <script>
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const savedKey = 'html-viewer:saved-links';
+    let selectedFile = null;
+
+    function status(message, error = false) {
+      $('status').textContent = message;
+      $('status').classList.toggle('error', error);
+    }
+
+    function openHtml(html, title) {
+      const tab = window.open('about:blank', '_blank');
+      if (!tab) {
+        status('Pop-up blocked. Allow pop-ups for this page and try again.', true);
+        return;
+      }
+      tab.opener = null;
+      tab.document.open();
+      tab.document.write(html);
+      tab.document.close();
+      if (title) tab.document.title = title;
+      status('Opened ' + (title || 'HTML page'));
+    }
+
+    function githubRawUrl(input) {
+      const value = input.trim();
+      const raw = value.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/(.+)$/i);
+      if (raw) return value;
+
+      const blob = value.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
+      if (!blob) throw new Error('Paste a GitHub /blob/ file link or raw.githubusercontent.com link.');
+
+      const [, owner, repo, branch, path] = blob;
+      return 'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' +
+        branch.split('/').map(encodeURIComponent).join('/') + '/' +
+        path.split('/').map(encodeURIComponent).join('/');
+    }
+
+    $('localFile').addEventListener('change', (event) => {
+      selectedFile = event.target.files[0] || null;
+      $('openLocal').disabled = !selectedFile;
+      if (selectedFile) status('Selected ' + selectedFile.name);
+    });
+
+    $('openLocal').addEventListener('click', async () => {
+      if (!selectedFile) return;
+      try {
+        openHtml(await selectedFile.text(), selectedFile.name);
+      } catch (error) {
+        status(error.message || String(error), true);
+      }
+    });
+
+    $('openGithub').addEventListener('click', async () => {
+      try {
+        const url = githubRawUrl($('githubUrl').value);
+        status('Downloading from GitHub…');
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('GitHub returned HTTP ' + response.status + '.');
+        openHtml(await response.text(), url.split('/').pop());
+      } catch (error) {
+        status(error.message || String(error), true);
+      }
+    });
+
+    function getSaved() {
+      try {
+        const links = JSON.parse(localStorage.getItem(savedKey) || '[]');
+        return Array.isArray(links) ? links : [];
+      } catch (error) {
+        status('Could not read saved links from this browser.', true);
+        return [];
+      }
+    }
+
+    function renderSaved() {
+      const box = $('savedLinks');
+      const links = getSaved();
+      box.replaceChildren();
+
+      if (!links.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'No saved links yet.';
+        box.appendChild(empty);
+        return;
+      }
+
+      links.forEach((link, index) => {
+        const row = document.createElement('div');
+        row.className = 'saved';
+
+        const name = document.createElement('strong');
+        name.textContent = link.name;
+        const url = document.createElement('small');
+        url.textContent = link.url;
+
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.textContent = 'Open';
+        open.addEventListener('click', () => {
+          $('githubUrl').value = link.url;
+          $('openGithub').click();
+        });
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+          const updated = getSaved();
+          updated.splice(index, 1);
+          localStorage.setItem(savedKey, JSON.stringify(updated));
+          renderSaved();
+          status('Removed saved link');
+        });
+
+        row.append(name, url, open, remove);
+        box.appendChild(row);
+      });
+    }
+
+    $('saveLink').addEventListener('click', () => {
+      const url = $('githubUrl').value.trim();
+      const name = $('linkName').value.trim();
+      if (!url || !name) {
+        status('Enter a GitHub link and a name first.', true);
+        return;
+      }
+      try {
+        githubRawUrl(url);
+        const links = getSaved();
+        links.push({ name, url });
+        localStorage.setItem(savedKey, JSON.stringify(links));
+        $('linkName').value = '';
+        renderSaved();
+        status('Saved ' + name);
+      } catch (error) {
+        status(error.message || String(error), true);
+      }
+    });
+
+    $('theme').addEventListener('change', (event) => {
+      document.documentElement.dataset.theme = event.target.value;
+      localStorage.setItem('html-viewer:theme', event.target.value);
+    });
+
+    const theme = localStorage.getItem('html-viewer:theme');
+    if (['dark', 'light', 'matrix'].includes(theme)) {
+      $('theme').value = theme;
+      document.documentElement.dataset.theme = theme;
+    }
+
+    renderSaved();
+  </script>
+</body>
+</html>
